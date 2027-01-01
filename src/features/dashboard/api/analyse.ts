@@ -41,3 +41,26 @@ export async function fetchAnalyse(
   })
   return response.data
 }
+
+export interface PointsHistory {
+  gameweeks: number[]
+  players: Record<
+    number,
+    {
+      id: number
+      web_name: string
+      full_name: string
+      team_name: string
+      position: string
+      points: Partial<Record<number, number>>
+    }
+  >
+}
+
+export async function fetchPlayerPoints(season: string, signal: AbortSignal) {
+  const response = await apiClient.get<PointsHistory>('/player-points', {
+    params: { season },
+    signal,
+  })
+  return response.data
+}

@@ -55,7 +55,7 @@ export function DataTablePagination({
   }
 
   return (
-    <div className='flex items-center justify-between mt-4'>
+    <div className='mt-4 flex flex-wrap items-center justify-between gap-3'>
       <div className='flex items-center space-x-2'>
         <p className='text-sm text-muted-foreground'>Rows per page</p>
         <Select
@@ -77,8 +77,8 @@ export function DataTablePagination({
           </SelectContent>
         </Select>
       </div>
-      <Pagination>
-        <PaginationContent>
+      <Pagination className='w-auto'>
+        <PaginationContent className='flex-wrap justify-center'>
           <PaginationItem>
             <PaginationPrevious
               href='#'

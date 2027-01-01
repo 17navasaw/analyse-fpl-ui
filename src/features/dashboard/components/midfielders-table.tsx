@@ -28,6 +28,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { DataTablePagination } from '@/components/data-table-pagination'
 import { type AnalyseResponse, type PlayerStat } from '../api/analyse'
+import { WeekHeaders, WeekPoints } from './player-search'
 
 export interface AggregatedPlayerStatMidfielder {
   id: number
@@ -308,11 +309,11 @@ export function MidfieldersTable({ data, isLoading, error }: MidfieldersTablePro
   return (
     <div className='grid grid-cols-1 gap-4 lg:grid-cols-7'>
       <Card className='col-span-1 lg:col-span-7'>
-        <CardHeader>
-          <div className='flex items-center justify-between'>
+        <CardHeader className='grid-cols-1'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
             <CardTitle>Midfielders</CardTitle>
-            <div className='flex items-center gap-4'>
-              <div className='flex items-center gap-2'>
+            <div className='flex flex-wrap items-center gap-4'>
+              <div className='flex min-w-0 flex-wrap items-center gap-2'>
                 <label className='text-sm text-muted-foreground'>
                   Gameweeks:
                 </label>
@@ -340,7 +341,7 @@ export function MidfieldersTable({ data, isLoading, error }: MidfieldersTablePro
                   </SelectContent>
                 </Select>
               </div>
-              <div className='flex items-center gap-2'>
+              <div className='flex min-w-0 flex-wrap items-center gap-2'>
                 <label className='text-sm text-muted-foreground'>
                   Min Minutes:
                 </label>
@@ -356,7 +357,7 @@ export function MidfieldersTable({ data, isLoading, error }: MidfieldersTablePro
                   min='0'
                 />
               </div>
-              <div className='flex items-center gap-2'>
+              <div className='flex min-w-0 flex-wrap items-center gap-2'>
                 <label className='text-sm text-muted-foreground'>
                   Custom Score:
                 </label>
@@ -428,7 +429,7 @@ export function MidfieldersTable({ data, isLoading, error }: MidfieldersTablePro
                         {getSortIcon('web_name')}
                       </button>
                     </TableHead>
-                    <TableHead className='sticky left-[100px] z-10 bg-background border-r'>
+                    <TableHead className='bg-background border-r'>
                       <button
                         onClick={() => handleSort('team_name')}
                         className='flex items-center gap-2 hover:text-foreground transition-colors cursor-pointer'
@@ -437,6 +438,7 @@ export function MidfieldersTable({ data, isLoading, error }: MidfieldersTablePro
                         {getSortIcon('team_name')}
                       </button>
                     </TableHead>
+                    <WeekHeaders />
                     {customScoreNumerator && customScoreDenominator && (
                       <TableHead>
                         <button
@@ -544,7 +546,8 @@ export function MidfieldersTable({ data, isLoading, error }: MidfieldersTablePro
                   {paginatedMidfielderStats.map((stat) => (
                     <TableRow key={stat.id}>
                       <TableCell className='sticky left-0 z-10 bg-background border-r'>{stat.web_name}</TableCell>
-                      <TableCell className='sticky left-[100px] z-10 bg-background border-r'>{stat.team_name}</TableCell>
+                      <TableCell className='bg-background border-r'>{stat.team_name}</TableCell>
+                      <WeekPoints id={stat.id} />
                       {customScoreNumerator && customScoreDenominator && (
                         <TableCell
                           className={

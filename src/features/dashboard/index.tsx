@@ -17,6 +17,7 @@ import { fetchAnalyse, fetchSeasons } from './api/analyse'
 import { DefendersTable } from './components/defenders-table'
 import { ForwardsTable } from './components/forwards-table'
 import { MidfieldersTable } from './components/midfielders-table'
+import { PlayerSearch } from './components/player-search'
 
 export function Dashboard() {
   const [requestedSeason, setRequestedSeason] = useState<string | null>(null)
@@ -144,7 +145,7 @@ export function Dashboard() {
                 <Card>
                   <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
                     <CardTitle className='text-sm font-medium'>
-                      Past Gameweeks in Data
+                      Gameweeks for Averages
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -152,24 +153,26 @@ export function Dashboard() {
                   </CardContent>
                 </Card>
               </div>
-              <DefendersTable
-                key={`defenders-${season}`}
-                data={data}
-                isLoading={isLoading}
-                error={error}
-              />
-              <MidfieldersTable
-                key={`midfielders-${season}`}
-                data={data}
-                isLoading={isLoading}
-                error={error}
-              />
-              <ForwardsTable
-                key={`forwards-${season}`}
-                data={data}
-                isLoading={isLoading}
-                error={error}
-              />
+              <PlayerSearch season={season}>
+                <DefendersTable
+                  key={`defenders-${season}`}
+                  data={data}
+                  isLoading={isLoading}
+                  error={error}
+                />
+                <MidfieldersTable
+                  key={`midfielders-${season}`}
+                  data={data}
+                  isLoading={isLoading}
+                  error={error}
+                />
+                <ForwardsTable
+                  key={`forwards-${season}`}
+                  data={data}
+                  isLoading={isLoading}
+                  error={error}
+                />
+              </PlayerSearch>
             </>
           )}
         </div>
