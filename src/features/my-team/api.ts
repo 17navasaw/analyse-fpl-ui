@@ -5,6 +5,7 @@ export interface TeamSeasons {
   seasons: { season: string; squad_available: boolean }[]
 }
 export interface Pick {
+  recent_scores: { points: number | null; injury_absence: boolean }[]
   id: number
   name: string
   club: string | null
@@ -36,6 +37,7 @@ export interface TeamSnapshot {
     bench_points: number | null
     active_chip: string | null
   } | null
+  recent_gameweeks: number[]
   picks: Pick[]
   automatic_substitutions: { player_in: string; player_out: string }[]
 }

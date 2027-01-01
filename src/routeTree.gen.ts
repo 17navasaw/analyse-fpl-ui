@@ -21,6 +21,8 @@ import { Route as authSignIn2RouteImport } from './routes/(auth)/sign-in-2'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as authOtpRouteImport } from './routes/(auth)/otp'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
+import { Route as AuthenticatedTeamFormIndexRouteImport } from './routes/_authenticated/team-form/index'
+import { Route as AuthenticatedPlayerDataIndexRouteImport } from './routes/_authenticated/player-data/index'
 import { Route as AuthenticatedMyTeamIndexRouteImport } from './routes/_authenticated/my-team/index'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 
@@ -83,6 +85,18 @@ const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedTeamFormIndexRoute =
+  AuthenticatedTeamFormIndexRouteImport.update({
+    id: '/team-form/',
+    path: '/team-form/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlayerDataIndexRoute =
+  AuthenticatedPlayerDataIndexRouteImport.update({
+    id: '/player-data/',
+    path: '/player-data/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMyTeamIndexRoute =
   AuthenticatedMyTeamIndexRouteImport.update({
     id: '/my-team/',
@@ -110,6 +124,8 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/my-team': typeof AuthenticatedMyTeamIndexRoute
+  '/player-data': typeof AuthenticatedPlayerDataIndexRoute
+  '/team-form': typeof AuthenticatedTeamFormIndexRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof authForgotPasswordRoute
@@ -125,6 +141,8 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/my-team': typeof AuthenticatedMyTeamIndexRoute
+  '/player-data': typeof AuthenticatedPlayerDataIndexRoute
+  '/team-form': typeof AuthenticatedTeamFormIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -142,6 +160,8 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/my-team/': typeof AuthenticatedMyTeamIndexRoute
+  '/_authenticated/player-data/': typeof AuthenticatedPlayerDataIndexRoute
+  '/_authenticated/team-form/': typeof AuthenticatedTeamFormIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -159,6 +179,8 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/my-team'
+    | '/player-data'
+    | '/team-form'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
@@ -174,6 +196,8 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/my-team'
+    | '/player-data'
+    | '/team-form'
   id:
     | '__root__'
     | '/_authenticated'
@@ -190,6 +214,8 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/dashboard/'
     | '/_authenticated/my-team/'
+    | '/_authenticated/player-data/'
+    | '/_authenticated/team-form/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -292,6 +318,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/team-form/': {
+      id: '/_authenticated/team-form/'
+      path: '/team-form'
+      fullPath: '/team-form'
+      preLoaderRoute: typeof AuthenticatedTeamFormIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/player-data/': {
+      id: '/_authenticated/player-data/'
+      path: '/player-data'
+      fullPath: '/player-data'
+      preLoaderRoute: typeof AuthenticatedPlayerDataIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/my-team/': {
       id: '/_authenticated/my-team/'
       path: '/my-team'
@@ -313,12 +353,16 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedMyTeamIndexRoute: typeof AuthenticatedMyTeamIndexRoute
+  AuthenticatedPlayerDataIndexRoute: typeof AuthenticatedPlayerDataIndexRoute
+  AuthenticatedTeamFormIndexRoute: typeof AuthenticatedTeamFormIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedMyTeamIndexRoute: AuthenticatedMyTeamIndexRoute,
+  AuthenticatedPlayerDataIndexRoute: AuthenticatedPlayerDataIndexRoute,
+  AuthenticatedTeamFormIndexRoute: AuthenticatedTeamFormIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

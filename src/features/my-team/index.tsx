@@ -53,57 +53,131 @@ function errorMessage(error: unknown) {
   return 'Unable to load FPL data. Please try again.'
 }
 
-function Player({ player }: { player: Pick }) {
+function Player({
+  player,
+  weeks,
+  windowSize,
+}: {
+  player: Pick
+  weeks: number[]
+  windowSize: number
+}) {
+  const scores = player.recent_scores?.slice(-windowSize) ?? []
+  const complete =
+    scores.length === windowSize &&
+    scores.every((score) => score.points !== null)
+  const counted = scores.filter((score) => !score.injury_absence)
+  const average =
+    complete && counted.length
+      ? counted.reduce((sum, score) => sum + (score.points ?? 0), 0) /
+        counted.length
+      : null
+  const low = average !== null && average < 3
   return (
-    <details className='w-full min-w-0 rounded-lg border bg-card p-2 text-card-foreground shadow-sm'>
-      <summary className='cursor-pointer rounded text-center text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm'>
-        <span className='block font-semibold break-words'>{player.name}</span>
-        <span className='block text-[10px] text-muted-foreground sm:text-xs'>
-          {player.club ?? 'Unknown club'}
+    <div
+      className={`w-full min-w-0 rounded-lg border bg-card p-1 text-card-foreground shadow-sm sm:p-2 ${low ? 'border-rose-600 dark:border-rose-400' : ''}`}
+    >
+      <details>
+        <summary className='cursor-pointer rounded text-center text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm'>
+          <span className='block font-semibold break-words'>{player.name}</span>
+          <span className='block text-[10px] text-muted-foreground sm:text-xs'>
+            {player.club ?? 'Unknown club'}
+          </span>
+          {low && (
+            <span className='block font-semibold text-rose-700 dark:text-rose-400'>
+              Low form
+            </span>
+          )}
+          {player.is_captain && (
+            <span
+              className='mt-1 inline-block rounded bg-primary px-1.5 text-primary-foreground'
+              aria-label='Captain'
+            >
+              C
+            </span>
+          )}
+          {player.is_vice_captain && (
+            <span
+              className='mt-1 inline-block rounded bg-secondary px-1.5'
+              aria-label='Vice-captain'
+            >
+              VC
+            </span>
+          )}
+          {player.availability && player.availability !== 'a' && (
+            <span className='block text-amber-700 dark:text-amber-400'>
+              {availability[player.availability] ?? 'Status unknown'}
+            </span>
+          )}
+        </summary>
+        <dl className='mt-3 space-y-1 border-t pt-2 text-xs'>
+          <dt className='font-semibold'>Current player information</dt>
+          <dd>
+            {player.element_type
+              ? (positions[player.element_type] ?? 'Unknown position')
+              : 'Unknown position'}
+          </dd>
+          <dt>Recent form</dt>
+          <dd>
+            {average !== null
+              ? `${average.toFixed(1)} points/GW · ${counted.length} gameweeks counted`
+              : complete
+                ? 'No gameweeks counted'
+                : 'Insufficient data'}
+          </dd>
+          <dt>Price</dt>
+          <dd>{money(player.price)}</dd>
+          <dt>Season points</dt>
+          <dd>{number(player.season_points)}</dd>
+          <dt>Availability</dt>
+          <dd>{availability[player.availability ?? ''] ?? 'Unavailable'}</dd>
+          <dt>News</dt>
+          <dd className='break-words'>{player.news || 'No news reported'}</dd>
+        </dl>
+      </details>
+      <div className='mt-1.5 rounded bg-muted px-0.5 py-1 text-center'>
+        <p className='text-xs font-semibold tabular-nums'>
+          Form · {average === null ? '–' : `${average.toFixed(1)} pts/GW`}
+        </p>
+        <span className='block text-[10px] font-medium text-muted-foreground'>
+          GW points
         </span>
-        {player.is_captain && (
-          <span
-            className='mt-1 inline-block rounded bg-primary px-1.5 text-primary-foreground'
-            aria-label='Captain'
-          >
-            C
-          </span>
-        )}
-        {player.is_vice_captain && (
-          <span
-            className='mt-1 inline-block rounded bg-secondary px-1.5'
-            aria-label='Vice-captain'
-          >
-            VC
-          </span>
-        )}
-        {player.availability && player.availability !== 'a' && (
-          <span className='block text-amber-700 dark:text-amber-400'>
-            {availability[player.availability] ?? 'Status unknown'}
-          </span>
-        )}
-      </summary>
-      <dl className='mt-3 space-y-1 border-t pt-2 text-xs'>
-        <dt className='font-semibold'>Current player information</dt>
-        <dd>
-          {player.element_type
-            ? (positions[player.element_type] ?? 'Unknown position')
-            : 'Unknown position'}
-        </dd>
-        <dt>Price</dt>
-        <dd>{money(player.price)}</dd>
-        <dt>Season points</dt>
-        <dd>{number(player.season_points)}</dd>
-        <dt>Availability</dt>
-        <dd>{availability[player.availability ?? ''] ?? 'Unavailable'}</dd>
-        <dt>News</dt>
-        <dd className='break-words'>{player.news || 'No news reported'}</dd>
-      </dl>
-    </details>
+        <div className='flex flex-wrap justify-center gap-x-1 text-xs font-semibold tabular-nums'>
+          {weeks.map((week, index) => {
+            const score = scores[index]
+            const injury = score?.injury_absence
+            const label = `Gameweek ${week}, ${score?.points ?? 'missing'} points${injury ? ', missed through injury, excluded from form' : ''}`
+            return (
+              <span key={week} title={label} className='whitespace-nowrap'>
+                <span className='sr-only'>{label}</span>
+                <span aria-hidden='true'>
+                  {index > 0 && (
+                    <span className='text-muted-foreground'>/ </span>
+                  )}
+                  <span
+                    className={
+                      injury
+                        ? 'rounded bg-amber-100 px-0.5 font-bold text-amber-900'
+                        : undefined
+                    }
+                  >
+                    {score?.points ?? '–'}
+                    {injury && '✚'}
+                  </span>
+                </span>
+              </span>
+            )
+          })}
+          {!weeks.length && '–'}
+        </div>
+      </div>
+    </div>
   )
 }
 
 function Snapshot({ data }: { data: TeamSnapshot }) {
+  const [windowSize, setWindowSize] = useState(5)
+  const weeks = data.recent_gameweeks?.slice(-windowSize) ?? []
   const summary = data.summary
   return (
     <div className='space-y-6'>
@@ -163,6 +237,33 @@ function Snapshot({ data }: { data: TeamSnapshot }) {
                 </div>
               ))}
             </dl>
+            <section aria-label='Recent form' className='space-y-2'>
+              <label className='font-semibold'>
+                Recent form{' '}
+                <select
+                  className='rounded border bg-background p-1'
+                  value={windowSize}
+                  onChange={(event) =>
+                    setWindowSize(Number(event.target.value))
+                  }
+                >
+                  {[3, 4, 5].map((size) => (
+                    <option key={size} value={size}>
+                      {size} gameweeks
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className='text-sm' aria-live='polite'>
+                {weeks.length
+                  ? weeks.map((w) => `GW ${w}`).join(' / ')
+                  : 'No completed gameweeks available'}
+              </p>
+              <p className='text-xs text-muted-foreground'>
+                Low form · under 3 points per counted gameweek. 0✚ Missed
+                through injury · excluded from form. – Missing score.
+              </p>
+            </section>
             <Card>
               <CardHeader>
                 <CardTitle>Starting XI</CardTitle>
@@ -201,7 +302,12 @@ function Snapshot({ data }: { data: TeamSnapshot }) {
                           }}
                         >
                           {players.map((player) => (
-                            <Player key={player.position} player={player} />
+                            <Player
+                              key={player.position}
+                              player={player}
+                              weeks={weeks}
+                              windowSize={windowSize}
+                            />
                           ))}
                         </div>
                       </section>
@@ -222,7 +328,11 @@ function Snapshot({ data }: { data: TeamSnapshot }) {
                               ? 'Goalkeeper'
                               : `Substitute ${player.position - 12}`}
                           </p>
-                          <Player player={player} />
+                          <Player
+                            player={player}
+                            weeks={weeks}
+                            windowSize={windowSize}
+                          />
                         </div>
                       ))}
                   </div>

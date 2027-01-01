@@ -19,7 +19,7 @@ import { ForwardsTable } from './components/forwards-table'
 import { MidfieldersTable } from './components/midfielders-table'
 import { PlayerSearch } from './components/player-search'
 
-export function Dashboard() {
+export function PlayerData() {
   const [requestedSeason, setRequestedSeason] = useState<string | null>(null)
   const seasonsQuery = useQuery({
     queryKey: ['seasons'],
@@ -63,7 +63,7 @@ export function Dashboard() {
       </Header>
 
       <Main>
-        <h1 className='mb-6 text-2xl font-bold tracking-tight'>FPL Overview</h1>
+        <h1 className='mb-6 text-2xl font-bold tracking-tight'>Player Data</h1>
         <div className='space-y-4'>
           <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
             <Label htmlFor='dashboard-season'>Season</Label>
